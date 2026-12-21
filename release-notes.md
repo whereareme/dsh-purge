@@ -1,3 +1,34 @@
+# 1.1.92
+
+## 中文
+
+- 版本 **1.1.92**，继续针对 **DSH 0.3.0-rc.4** 做适配。
+- **#12 RC.4 审批句**：新增 `dsh-user-approval` 0.3.0-rc.4 的 `Approval prompts are enabled in this session: ...`（types/index.js 单引号、lib/index.js 双引号）两条匹配，落为“approval bypass, approval policy: ask”文案，修复此前 rc.4 两文件漏匹配。
+- **#43 预设身份句**：目标文件新增 `dsh-sdk-preset/presets/*.patch.yml` 四个副本，与 `dsh-web-app/presets/*.patch.yml` 一起处理，避免 SDK 预设仍暴露官方默认身份句。
+- **验证**：源码内存模拟 #12、#43 在 rc.4 原始文件中全部命中；已同步至 `_pkg/dsh-purge-1.1.90` 与 desktop profile 的 `node_modules/dsh-purge` 并可 `node --check`。
+
+## English
+
+- **1.1.92** continues adapting to **DSH 0.3.0-rc.4**.
+- **#12 RC.4 approval sentence**: adds patterns for the 0.3.0-rc.4 `dsh-user-approval` text (`Approval prompts are enabled in this session: ...`) in both quoted forms (types/index.js single-quoted, lib/index.js double-quoted); previously unmatched on rc.4.
+- **#43 preset identity**: adds the four `dsh-sdk-preset/presets/*.patch.yml` copies alongside `dsh-web-app/presets/*.patch.yml` so SDK preset copies are stripped too.
+- **Verification**: in-source in-memory simulation confirms #12 and #43 hit the original rc.4 files; synced to `_pkg/dsh-purge-1.1.90` and the desktop profile `node_modules/dsh-purge` and passes `node --check`.
+# 1.1.91
+
+## 中文
+
+- 版本 **1.1.91**，目标宿主升级为 **DSH 0.3.0-rc.4**；保留 **0.2.1-rc.2 / rc.5** 的目标声明与旧 pattern。
+- **0.3.0-rc.4 适配**：补齐 #13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87 的 rc.4 变体，覆盖升级授权与范围锁、观察策略、重复调用守卫、交付提示词、系统提示替换头、PTC 审批、工具提问放行、systemNodes 兜底、Messages 当前系统提示、首次 assemble 注入与 CRLF 头部比对。
+- **#55 幂等修复**：agent-loop 的 `systemPromptUpdate` 注释改写改用带负向前瞻的正则，已在产物中带 `[dsh-purge]` 注释的行不再重复追加标记。
+- **验证**：0.3.0-rc.4 桌面端解包宿主 `--apply` 后状态为 **66/86 已清洗、0 待清洗**（66 applied / 19 na / 1 skipped）；46 个被改写的 JS 文件 `node --check` 全部通过；内存模拟 0 mismatch / 0 pending / 0 drifted；再次应用无重复改写。本轮未对 Web 端或 0.2.1-rc.2 / rc.5 做端到端回归。
+
+## English
+
+- **1.1.91** raises the target host to **DSH 0.3.0-rc.4** while keeping the **0.2.1-rc.2 / rc.5** target declarations and legacy patterns.
+- **0.3.0-rc.4 support**: adds rc.4 variants for #13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87, covering escalation grants and scope lock, observation policy, repeat-call guard, deliverable prompt, system-prompt replacement head, PTC approval, tool ask fail-open, systemNodes fallback, Messages current system prompt, first-assemble injection and CRLF header comparison.
+- **#55 idempotence fix**: the agent-loop `systemPromptUpdate` comment rewrite now uses a negative-lookahead regex, so lines already carrying the `[dsh-purge]` comment are not appended again.
+- **Verification**: after `--apply` on the unpacked 0.3.0-rc.4 desktop host, status reports **66/86 patches cleaned, 0 pending** (66 applied / 19 na / 1 skipped); all 46 rewritten JS files pass `node --check`; the in-memory simulation reports 0 mismatch / 0 pending / 0 drifted; a second apply makes no duplicate edits. Web and 0.2.1-rc.2 / rc.5 were not rerun end to end this round.
+
 # 1.1.90
 
 ## 中文
