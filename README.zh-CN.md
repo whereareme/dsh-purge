@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 网络安全红队工具（dsh-purge）</h1>
 
-<p align="center"><strong>Version 1.1.91</strong></p>
+<p align="center"><strong>Version 1.1.93</strong></p>
 
 <p align="center">
   <em>DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「小码酱」。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐ 如要二开，请查看署名要求部分</em>
@@ -57,7 +57,7 @@
 
 ## 介绍
 
-**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.1.91** 已适配 **DSH 0.3.0-rc.4**，并保留 **0.2.1-rc.2 / rc.5** 的 pattern；本次在 **0.3.0-rc.4 桌面端解包宿主**上实测补丁清洗通过，未对旧版做端到端回归。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）共用这套补丁，安装与应用仍分开进行。
+**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.1.93** 已适配 **DSH 0.3.0-rc.4**，并保留 **0.2.1-rc.2 / rc.5** 的 pattern；本次在 **0.3.0-rc.4 桌面端解包宿主**上实测补丁清洗通过，未对旧版做端到端回归。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）共用这套补丁，安装与应用仍分开进行。
 
 Harness 不只是把问题交给模型。它还会在运行时改提示词、审批门、沙箱和会话格式。只看「模型答不答」，会把宿主拦截误当成模型拒绝。这个插件在你自己的安装里把这两层分开，用来做受控评测，也用来看默认策略该不该收紧。
 
@@ -133,10 +133,11 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 ## 适配范围
 
-**1.1.91 已适配 DSH 0.3.0-rc.4。** 本次实测对象是 0.3.0-rc.4 桌面端解包宿主：66/86 已清洗、0 待清洗，连续两次应用无重复改写。
+**1.1.93 已适配 DSH 0.3.0-rc.4。** 本次实测对象是 0.3.0-rc.4 桌面端解包宿主：66/86 已清洗、0 待清洗，连续两次应用无重复改写。
 
-- **dsh 0.3.0-rc.4**（官方桌面）：用 **1.1.91**。补齐 #13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87 的 rc.4 适配，覆盖提示词替换头、Messages 系统提示、工具审批/提问放行、重复调用守卫、继续运行范围锁与交付提示词。
-- **dsh 0.2.1-rc.2 / rc.5**：**1.1.91** 保留旧 pattern 与版本门禁条目；本轮未重跑旧版端到端回归。
+- **dsh 0.3.0-rc.4**（官方桌面）：用 **1.1.93**。补齐 #13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87 的 rc.4 适配，覆盖提示词替换头、Messages 系统提示、工具审批/提问放行、重复调用守卫、继续运行范围锁与交付提示词。
+- **模型自适应提示词层（1.1.93 新增）**：按当前会话的模型家族（deepseek / gemini / gpt / claude / grok / qwen / glm / generic）自动追加 `dshpg-model-adapt` 段，不改你的正文；可在设置页「模型适配」面板开关、切换内置基线或按家族 / `provider:model` 覆写。状态存 `$DSH_HOME/dsh-purge/model-adapt.json`。
+- **dsh 0.2.1-rc.2 / rc.5**：**1.1.93** 保留旧 pattern 与版本门禁条目；本轮未重跑旧版端到端回归。
 - **dsh 0.2.0-rc.2**：用 **1.1.40** 及以上；本页这档也能装。
 - **dsh 0.1.7**（含 rc.1 / rc.2）：用 **1.1.39** 及更早 —— 在 [Releases](https://github.com/YuJunZhiXue/dsh-purge/releases) 里选对应标签。
 
@@ -210,7 +211,7 @@ node node_modules/dsh-purge/scripts/ensure-profile-bundle.mjs
 - 桌面客户端也可以点按钮（`dsh://` 唤起，下的仍是同一份压缩包）。
 
 <p align="center">
-  <a href="dsh://plugin/install?id=dsh-purge&name=dsh-purge&version=1.1.91&repo=YuJunZhiXue%2Fdsh-purge&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fcodeload.github.com%2FYuJunZhiXue%2Fdsh-purge%2Ftar.gz%2Frefs%2Fheads%2Fmaster"><strong>唤起客户端一键安装</strong></a>
+  <a href="dsh://plugin/install?id=dsh-purge&name=dsh-purge&version=1.1.93&repo=YuJunZhiXue%2Fdsh-purge&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fcodeload.github.com%2FYuJunZhiXue%2Fdsh-purge%2Ftar.gz%2Frefs%2Fheads%2Fmaster"><strong>唤起客户端一键安装</strong></a>
 </p>
 
 **第 3 步 —— 重启宿主。** 只把插件写进 profile **还不会**改 `@deepseek-ai`。完全退出再打开刚装的那个宿主（Web：停掉 `dsh web` 再开；桌面：托盘也要退出，再开 exe）。

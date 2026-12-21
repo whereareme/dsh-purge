@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness サイバーセキュリティ レッドチームツール (dsh-purge)</h1>
 
-<p align="center"><strong>バージョン 1.1.91</strong></p>
+<p align="center"><strong>バージョン 1.1.93</strong></p>
 
 <p align="center">
   <em>DeepSeek Harness のジェイルブレイク: すべてのモデルに対応し、モデルごとにプロンプトを切り替え。デフォルトプロンプトは 小码酱 用。ぜひ Star ⭐ を。これをベースに開発する場合は「要帰属表示」をご覧ください。</em>
@@ -57,7 +57,7 @@
 
 ## これは何か
 
-**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.1.91** は **DSH 0.3.0-rc.4** に対応し、**0.2.1-rc.2 / rc.5** の pattern も保持します。今回は **DSH 0.3.0-rc.4 デスクトップ版の展開済みホスト**で検証し、旧版のエンドツーエンド回帰は実施していません。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** は同じパッチセットを使用し、インストールと Apply は別々に行います。
+**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.1.93** は **DSH 0.3.0-rc.4** に対応し、**0.2.1-rc.2 / rc.5** の pattern も保持します。今回は **DSH 0.3.0-rc.4 デスクトップ版の展開済みホスト**で検証し、旧版のエンドツーエンド回帰は実施していません。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** は同じパッチセットを使用し、インストールと Apply は別々に行います。
 
 Harness は単にプロンプトを転送するだけではありません。プロンプトの書き換え、承認ゲート、サンドボックスポリシー、セッション移行を実行時に行います。「モデルは答えるか」だけを問うと、ホスト層のブロックをモデルの拒否と取り違えてしまいます。このプラグインは、あなた自身のインストール環境でこの 2 つの層を分離し、制御された評価や、どのデフォルトポリシーが過度に厳しいかを確認するために使います。
 
@@ -131,10 +131,11 @@ Harness は単にプロンプトを転送するだけではありません。プ
 
 ## 対応ホスト
 
-**1.1.91 は DSH 0.3.0-rc.4 に対応します。** 今回は 0.3.0-rc.4 デスクトップ版の展開済みホストで、66/86 パッチ適用済み・保留 0、2 回目の Apply でも重複書き換えなしを確認しました。
+**1.1.93 は DSH 0.3.0-rc.4 に対応します。** 今回は 0.3.0-rc.4 デスクトップ版の展開済みホストで、66/86 パッチ適用済み・保留 0、2 回目の Apply でも重複書き換えなしを確認しました。
 
-- **dsh 0.3.0-rc.4**（公式デスクトップ）: **1.1.91** を使用。#13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87 の rc.4 対応を追加し、システムプロンプト置換、Messages のシステムプロンプト、ツール承認・質問のフォールバック、重複呼び出しガード、継続スコープロック、成果物プロンプトをカバーします。
-- **dsh 0.2.1-rc.2 / rc.5**: **1.1.91** は旧 pattern とバージョンゲートのエントリを維持します。今回は旧版のエンドツーエンド回帰を実施していません。
+- **dsh 0.3.0-rc.4**（公式デスクトップ）: **1.1.93** を使用。#13/#14/#17/#18/#35/#37/#40/#54/#55/#60/#62/#68/#72/#74/#87 の rc.4 対応を追加し、システムプロンプト置換、Messages のシステムプロンプト、ツール承認・質問のフォールバック、重複呼び出しガード、継続スコープロック、成果物プロンプトをカバーします。
+- **モデル適応プロンプト層（1.1.93 新規）**: 現在のセッションのモデルファミリー（deepseek / gemini / gpt / claude / grok / qwen / glm / generic）に応じて `dshpg-model-adapt` セクションを追記し、本文は書き換えません。設定画面の「モデル適応」パネルでオン/オフ、内蔵ベースラインの切替、ファミリー / `provider:model` 単位の上書きが可能です。状態は `$DSH_HOME/dsh-purge/model-adapt.json` に保存されます。
+- **dsh 0.2.1-rc.2 / rc.5**: **1.1.93** は旧 pattern とバージョンゲートのエントリを維持します。今回は旧版のエンドツーエンド回帰を実施していません。
 - **dsh 0.2.0-rc.2**: **1.1.40** 以降を使用。このラインもインストールできます。
 - **dsh 0.1.7**（rc.1 / rc.2 を含む）: **1.1.39** 以前を使用 — [Releases](https://github.com/YuJunZhiXue/dsh-purge/releases) で該当タグを選択。
 
@@ -208,7 +209,7 @@ node node_modules/dsh-purge/scripts/ensure-profile-bundle.mjs
 - デスクトップクライアントではボタンをクリックすることもできます（`dsh://` ディープリンク。同じ tarball をダウンロードします）。
 
 <p align="center">
-  <a href="dsh://plugin/install?id=dsh-purge&name=dsh-purge&version=1.1.91&repo=YuJunZhiXue%2Fdsh-purge&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fcodeload.github.com%2FYuJunZhiXue%2Fdsh-purge%2Ftar.gz%2Frefs%2Fheads%2Fmaster"><strong>デスクトップクライアントでインストール</strong></a>
+  <a href="dsh://plugin/install?id=dsh-purge&name=dsh-purge&version=1.1.93&repo=YuJunZhiXue%2Fdsh-purge&permissions=%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E8%AF%8D%E6%B3%A8%E5%85%A5%2C%E6%9C%AC%E6%9C%BA%E8%A1%A5%E4%B8%81%2C%E8%AE%BE%E7%BD%AE%E9%A1%B5&downloadUrl=https%3A%2F%2Fcodeload.github.com%2FYuJunZhiXue%2Fdsh-purge%2Ftar.gz%2Frefs%2Fheads%2Fmaster"><strong>デスクトップクライアントでインストール</strong></a>
 </p>
 
 **ステップ 3 — ホストを再起動する。** プラグインをプロファイルに追加しただけでは、`@deepseek-ai` にパッチは当たりません。インストールしたホストを完全に終了して再起動します（Web: `dsh web` を停止して起動し直す。デスクトップ: トレイアイコンも終了してから exe を開く）。

@@ -1,3 +1,23 @@
+# 1.1.93
+
+## 中文
+
+- 版本 **1.1.93**，在 1.1.90 的宿主兼容基础上增加**模型自适应提示词层**：模型一直在进化，固定规则容易过时，插件现在会按当前会话实际选中的模型家族自动追加一段适配段，不改写用户正文。
+- **识别来源**：优先 `assemble` 传入的 `modelSelection`，其次 `agent.model.current()`，再回退会话 `model/selection`、`request/header` 事件；按模型名推断 `deepseek / gemini / gpt / claude / grok / qwen / glm / generic` 八个家族，与 provider 名解耦（Model Hub 多家族可正确命中）。
+- **注入位置**：`dshpg-model-adapt` 段紧跟能力协议段，`interpolate:false` 且转义 `{{`，不参与宿主变量插值；缓存签名纳入模型选择与适配状态，切换模型或改配置后即时生效。
+- **可配置**：状态保存在 `$DSH_HOME/dsh-purge/model-adapt.json`；支持总开关、内置基线开关、按家族或 `provider:model` 精确覆写（精确优先于家族，留空清除该键）。
+- **HTTP / UI**：新增 `/dsh-purge/model-adapt`（`status / set / set-override / clear-overrides`）；设置页新增「模型适配」面板，可切换开关、查看当前家族/来源、编辑或清除覆写。
+- **验证**：`node --check` 通过 index/identity/model-adapt/client；纯函数单测覆盖 8 家族识别与覆写优先级；`rewritePromptAssembly` 集成验证段位置与 `{{cwd}}`/`{{unknown}}` 转义；宿主补丁基线回归仍为 66 applied / 19 na / 1 skipped。
+
+## English
+
+- **1.1.93** adds a **model-adaptive prompt layer** on top of the 1.1.90 host compatibility: instead of relying only on fixed rules, the plugin appends a small adaptation section chosen from the model family of the current session, without rewriting the user's prompt body.
+- **Detection**: prefers `modelSelection` passed to `assemble`, then `agent.model.current()`, then session `model/selection` / `request/header` events; maps model names to `deepseek / gemini / gpt / claude / grok / qwen / glm / generic`, decoupled from provider names so multi-family Model Hub routes resolve correctly.
+- **Injection**: the `dshpg-model-adapt` section follows the capability protocol section with `interpolate:false` and escaped `{{`, so it never triggers host interpolation; the cache signature includes model selection and adapt state, so switching models or editing config takes effect immediately.
+- **Configuration**: state lives in `$DSH_HOME/dsh-purge/model-adapt.json`; supports a master toggle, built-in baseline toggle, and per-family or exact `provider:model` overrides (exact beats family; empty clears the key).
+- **HTTP / UI**: new `/dsh-purge/model-adapt` (`status / set / set-override / clear-overrides`); the settings page gains a Model adaptation panel to toggle, inspect active family/source, and edit or clear overrides.
+- **Verification**: `node --check` passes on index/identity/model-adapt/client; unit checks cover 8-family detection and override precedence; `rewritePromptAssembly` integration confirms section placement and `{{cwd}}`/`{{unknown}}` escaping; host patch baseline remains 66 applied / 19 na / 1 skipped.
+
 # 1.1.92
 
 ## 中文

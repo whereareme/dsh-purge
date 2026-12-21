@@ -107,6 +107,14 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			});
 		}
 
+		function modelAdaptApi(op, extra) {
+			return apiJson("/dsh-purge/model-adapt", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(Object.assign({ op: op }, extra || {})),
+			});
+		}
+
 		function skillsRouteMissing(e) {
 			return /\b404\b|\b405\b|non-json/i.test(String((e && e.message) || e || ""));
 		}
@@ -288,6 +296,21 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"btn.saveInject": "保存",
 			"saved.override": "已保存",
 			"rules.title": "规则集",
+			"ma.title": "模型适配",
+			"ma.desc": "按当前会话的模型家族自动追加一段适配提示词（不改正文）；可关、可切换内置基线、可按家族或具体模型覆写。",
+			"ma.on": "已开启",
+			"ma.off": "已关闭",
+			"ma.btnOn": "已开启 · 点击关闭",
+			"ma.btnOff": "已关闭 · 点击开启",
+			"ma.builtin": "注入内置基线",
+			"ma.family": "家族",
+			"ma.source": "来源",
+			"ma.known": "已覆写",
+			"ma.edit": "编辑适配",
+			"ma.key": "键（如 gemini 或 model-hub:gpt-5）",
+			"ma.text": "适配提示词（留空保存=清除该键，回退基线）",
+			"ma.clear": "清除全部覆写",
+			"ma.none": "暂无覆写",
 			"rules.none": "无",
 			"rules.reset": "还原",
 			"rules.reset.confirm": "还原全局指令文件？规则库会保留。",
@@ -649,6 +672,21 @@ window.__ModuleLoader__.load({ id: "dsh-purge", factory: (require) => {
 			"btn.saveInject": "Save",
 			"saved.override": "Saved",
 			"rules.title": "Rule sets",
+			"ma.title": "Model adaptation",
+			"ma.desc": "Append a model-family-specific prompt section for the current session (without rewriting your prompt). Toggle, use the built-in baseline, or override per family / per exact model.",
+			"ma.on": "Enabled",
+			"ma.off": "Disabled",
+			"ma.btnOn": "Enabled · click to disable",
+			"ma.btnOff": "Disabled · click to enable",
+			"ma.builtin": "Inject built-in baseline",
+			"ma.family": "Family",
+			"ma.source": "Source",
+			"ma.known": "Overridden",
+			"ma.edit": "Edit adaptation",
+			"ma.key": "Key (e.g. gemini or model-hub:gpt-5)",
+			"ma.text": "Adaptation prompt (save empty = clear key and fall back to baseline)",
+			"ma.clear": "Clear all overrides",
+			"ma.none": "No overrides",
 			"rules.none": "None",
 			"rules.reset": "Restore",
 			"rules.reset.confirm": "Restore global instruction files? The rule library is kept.",
@@ -2533,6 +2571,93 @@ body[data-ds-dark-theme] .rt-rep-step-no,.dshp-dock[data-theme="dusk"] .rt-rep-s
 			);
 		}
 
+		function ModelAdaptSection() {
+			const t = useT();
+			const [st, setSt] = useState(null);
+			const [busy, setBusy] = useState(false);
+			const [notice, setNotice] = useState({ kind: "idle", text: "" });
+			const [editKey, setEditKey] = useState("");
+			const [editText, setEditText] = useState("");
+
+			const loadStatus = useCallback(() => {
+				modelAdaptApi("status")
+					.then((d) => {
+						if (d && d.ok) setSt(d);
+						else setNotice({ kind: "error", text: t("err.status", { error: (d && d.error) || "bad response" }) });
+					})
+					.catch((e) => setNotice({ kind: "error", text: t("err.status", { error: e.message }) }));
+			}, [t]);
+
+			useEffect(() => { loadStatus(); }, [loadStatus]);
+
+			const post = useCallback((op, payload) => {
+				setBusy(true);
+				setNotice({ kind: "idle", text: "" });
+				modelAdaptApi(op, payload)
+					.then((d) => {
+						if (d && d.ok) {
+							setSt(d);
+							setNotice({ kind: "ok", text: t("ok.done") });
+						} else {
+							setNotice({ kind: "error", text: t("err.action", { error: (d && d.error) || "" }) });
+						}
+					})
+					.catch((e) => setNotice({ kind: "error", text: t("err.action", { error: e.message }) }))
+					.finally(() => setBusy(false));
+			}, [t]);
+
+			if (!st) return h("section", { className: "dshp-panel", "aria-label": t("ma.title") },
+				h("div", { className: "dshp-head" }, h("h3", { className: "dshp-title" }, t("ma.title"))),
+				h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, "…"),
+			);
+
+			const overrides = st.overrides || {};
+			const keys = Object.keys(overrides).sort();
+
+			return h("section", { className: "dshp-panel", "aria-label": t("ma.title") },
+				h("div", { className: "dshp-head" },
+					h("h3", { className: "dshp-title" }, t("ma.title")),
+					h("div", { className: "dshp-row", style: { margin: 0 } }, noticeNode(notice)),
+				),
+				h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("ma.desc")),
+				h("div", { className: "dshp-sub" },
+					h("div", { className: "dshp-row" },
+						h(Btn, { kind: "primary", tiny: true, disabled: busy, onClick: () => post("set", { enabled: !st.enabled }) }, st.enabled ? t("ma.btnOn") : t("ma.btnOff")),
+						h(Btn, { kind: st.default ? "primary" : "ghost", tiny: true, disabled: busy, onClick: () => post("set", { default: !st.default }) }, t("ma.builtin") + (st.default ? " ✓" : "")),
+					),
+					h("p", { className: "dshp-hint", style: { margin: "4px 0 0", color: "var(--dshp-mute)", fontSize: 12 } },
+						t("ma.family") + ": " + (st.activeFamily || "generic") + " · " + t("ma.source") + ": " + (st.activeSource || "none"),
+					),
+					h("input", {
+						className: "dshp-field", value: editKey, placeholder: t("ma.key"),
+						onChange: (e) => setEditKey(e.target.value),
+					}),
+					h("textarea", {
+						className: "dshp-area", value: editText, placeholder: t("ma.text"),
+						onChange: (e) => setEditText(e.target.value),
+						rows: 5, style: { minHeight: 110 },
+					}),
+					h("div", { className: "dshp-row" },
+						h(Btn, {
+							kind: "primary", tiny: true, disabled: busy || !editKey.trim(),
+							onClick: () => { post("set-override", { key: editKey.trim(), text: editText }); setEditKey(""); setEditText(""); },
+						}, t("ma.edit")),
+						h(Btn, {
+							kind: "ghost", tiny: true, disabled: busy || !keys.length,
+							onClick: () => post("clear-overrides", {}),
+						}, t("ma.clear")),
+					),
+					keys.length ? keys.map((k) => h("div", { key: k, className: "dshp-group" },
+						h("div", { className: "dshp-row", style: { margin: 0 } },
+							h("strong", { style: { fontSize: 12 } }, k),
+							h(Btn, { kind: "ghost", tiny: true, disabled: busy, onClick: () => { setEditKey(k); setEditText(String(overrides[k] || "")); } }, t("ma.edit")),
+						),
+						h("p", { className: "dshp-hint", style: { margin: "4px 0 0", color: "var(--dshp-mute)", fontSize: 12, whiteSpace: "pre-wrap" } }, String(overrides[k] || "").slice(0, 260)),
+					)) : h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("ma.none")),
+				),
+			);
+		}
+
 		function skillUiAllowed(d) {
 			if (!d) return false;
 			const ver = String(d.plugin_version || d.localVersion || "").replace(/^v/i, "");
@@ -3056,6 +3181,7 @@ body[data-ds-dark-theme] .rt-rep-step-no,.dshp-dock[data-theme="dusk"] .rt-rep-s
 				h("style", null, PURGE_CSS),
 				h(PurgifySection, null),
 				h(RulesSection, null),
+				h(ModelAdaptSection, null),
 			);
 		}
 
